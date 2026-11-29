@@ -118,6 +118,9 @@ MAX_CONCURRENT_DOWNLOADS=2
 ```
 
 Images are built by GitHub Actions on every push to `main` and published to `ghcr.io`.
+Release tags also publish immutable image tags. For a reproducible production
+deployment, set `DLUX_VERSION=2.3.0` before pulling and redeploying. To roll back,
+restore the previous release number and redeploy.
 
 ---
 
@@ -126,7 +129,7 @@ Images are built by GitHub Actions on every push to `main` and published to `ghc
 ```
 dlux/
 ├── backend/    FastAPI - SQLite - Alembic - aiohttp - SeleniumBase
-├── frontend/   Angular 21 - Tailwind CSS v4 - Signals - WebSocket
+├── frontend/   Angular 22 - Tailwind CSS v4 - Signals - WebSocket
 ├── bot/        Discord thin client -> HTTP calls to the backend
 └── deploy/     systemd units (alternative to Docker)
 ```
@@ -139,6 +142,7 @@ The backend serves the pre-built frontend as static files - a single port handle
 
 | Variable | Description | Default |
 |----------|-------------|---------|
+| `DLUX_VERSION` | Immutable backend and bot image tag used by Docker Compose | `latest` |
 | `API_TOKEN` | Shared bearer token protecting HTTP, WebSocket and bot notifications | required |
 | `DISCORD_TOKEN` | Discord bot token | - |
 | `DISCORD_GUILD` | Discord server ID | - |

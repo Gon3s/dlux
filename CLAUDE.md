@@ -6,7 +6,7 @@ Application trois tiers pour rechercher et télécharger des films/séries/manga
 depuis Wawacity via AllDebrid.
 
 - **`backend/`** - FastAPI (Python 3.12) : toute la logique scraping, debrid, téléchargement, BDD
-- **`frontend/`** - Angular 21 + Tailwind CSS v4 : interface web principale
+- **`frontend/`** - Angular 22 + Tailwind CSS v4 : interface web principale
 - **`bot/`** - Discord Bot thin client : appelle le backend via HTTP
 
 Docs complètes : `docs/plan-v2.md` et `docs/architecture-v2.md`
@@ -68,7 +68,10 @@ uv run python main.py
 
 ### Production (Docker Compose)
 
-Les images sont buildées automatiquement par GitHub Actions et poussées sur `ghcr.io` à chaque push sur `main`. Le `docker-compose.yml` référence ces images - pas de `build:` local.
+Les images sont buildées automatiquement par GitHub Actions et poussées sur
+`ghcr.io` à chaque push sur `main`. Un tag Git `vX.Y.Z` publie aussi les images
+immuables `X.Y.Z` et crée la release GitHub correspondante. Le
+`docker-compose.yml` référence ces images - pas de `build:` local.
 
 #### Déploiement via Portainer (méthode utilisée en prod)
 
@@ -79,6 +82,7 @@ Variables à configurer dans l'UI Portainer (section "Environment variables") :
 ```
 DISCORD_TOKEN=...
 DISCORD_GUILD=...
+DLUX_VERSION=2.3.0 # tag de release sans le préfixe v
 API_TOKEN=... # secret long et aléatoire, partagé par le backend et le bot
 DEBRID_PROVIDER=alldebrid
 ALLDEBRID_API_KEY=...
@@ -93,9 +97,13 @@ APP_PUBLIC_URL=http://<serveur>:8765
 
 **Important** : Portainer n'écrit pas de `.env` sur disque - les variables sont injectées via substitution `${VAR}` dans le compose. Ne pas utiliser `env_file:` dans le compose pour Portainer.
 
-Mise à jour après un push :
-1. GitHub Actions rebuild les images (~10 min)
-2. Portainer → Stack → **"Pull and redeploy"**
+Mise à jour après une release :
+1. Attendre que GitHub Actions publie les images taguées (~10 min).
+2. Remplacer `DLUX_VERSION` par le nouveau numéro sans préfixe `v`.
+3. Portainer → Stack → **"Pull and redeploy"**.
+
+Rollback : remettre `DLUX_VERSION` au numéro de release précédent, puis refaire
+**"Pull and redeploy"**.
 
 #### Déploiement direct sur le serveur
 
@@ -157,6 +165,7 @@ Copier `.env.example` → `.env` à la racine. Variables clés :
 
 | Variable | Description |
 |---|---|
+| `DLUX_VERSION` | Tag immuable des images backend et bot en production (ex: `2.3.0`) |
 | `API_TOKEN` | Secret obligatoire protégeant HTTP, WebSocket et les notifications internes |
 | `DISCORD_TOKEN` | Token du bot Discord |
 | `DISCORD_GUILD` | ID du serveur Discord |

@@ -80,6 +80,8 @@ humains, à Codex et à Claude Code.
   version précédente.
 - [x] Résorber le backlog Dependabot : fermer les PR remplacées, rebaser les mises
   à jour encore utiles et regrouper les upgrades frontend qui se chevauchent.
+- [x] Configurer Dependabot pour uv, npm, GitHub Actions, Docker et Docker Compose,
+  avec regroupement des mises à jour mineures et correctives.
 
 ## P2 - Exploitation et déploiement
 
@@ -87,7 +89,7 @@ humains, à Codex et à Claude Code.
   autorisés ou une résolution DNS protégée contre le rebinding.
 - [ ] Remplacer le chemin hôte `/home/gones/moovies` par une variable documentée
   ou un volume portable.
-- [ ] Utiliser des tags d'image immuables pour les déploiements, avec une procédure
+- [x] Utiliser des tags d'image immuables pour les déploiements, avec une procédure
   explicite de rollback.
 - [ ] Ajouter des healthchecks Docker pour le backend et le bot.
 - [ ] Ajouter des logs structurés et une rotation des journaux.

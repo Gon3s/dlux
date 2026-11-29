@@ -8,7 +8,7 @@ class TestAppStartup:
         assert response.status_code == 200
         data = response.json()
         assert data["info"]["title"] == "dl_discord_bot API"
-        assert data["info"]["version"] == "2.0.0"
+        assert data["info"]["version"] == "2.3.0"
 
     async def test_unknown_route_returns_404(self, client):
         response = await client.get("/api/v1/nonexistent")

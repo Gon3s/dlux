@@ -136,7 +136,7 @@ async def lifespan(app: FastAPI):
 def create_app() -> FastAPI:
     app = FastAPI(
         title="dl_discord_bot API",
-        version="2.0.0",
+        version="2.3.0",
         lifespan=lifespan,
     )
 
