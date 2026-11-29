@@ -119,7 +119,7 @@ MAX_CONCURRENT_DOWNLOADS=2
 
 Images are built by GitHub Actions on every push to `main` and published to `ghcr.io`.
 Release tags also publish immutable image tags. For a reproducible production
-deployment, set `DLUX_VERSION=2.3.0` before pulling and redeploying. To roll back,
+deployment, set `DLUX_VERSION=2.3.1` before pulling and redeploying. To roll back,
 restore the previous release number and redeploy.
 
 ---

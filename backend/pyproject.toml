@@ -1,6 +1,6 @@
 [project]
 name = "dlux-backend"
-version = "2.3.0"
+version = "2.3.1"
 description = "FastAPI backend for DLux v2"
 requires-python = ">=3.12"
 dependencies = [
