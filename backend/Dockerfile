@@ -1,5 +1,5 @@
 # ── Stage 1 : Build Angular ──────────────────────────────────────────────────
-FROM node:26.13.1-slim AS frontend-builder
+FROM node:26.14.0-slim AS frontend-builder
 
 WORKDIR /app/frontend
 
@@ -11,7 +11,7 @@ RUN npm run build -- --configuration production
 
 
 # ── Stage 2 : Backend Python + Chromium ──────────────────────────────────────
-FROM python:3.12-slim
+FROM python:3.15-slim
 
 # Chromium requis par seleniumbase (scraping Wawacity / dl-protect)
 RUN apt-get update && apt-get install -y --no-install-recommends \
