@@ -1,0 +1,17 @@
+meta {
+  name: write
+}
+
+auth {
+  mode: inherit
+}
+
+script:pre-request {
+  // Écritures réservées au backend isolé du skill verify : refus avant l'envoi.
+  if (
+    bru.getEnvVar("baseUrl") !== "http://127.0.0.1:8010" ||
+    bru.getProcessEnv("API_TOKEN") !== "verify"
+  ) {
+    throw new Error("Écriture refusée : cible ou jeton différent du backend isolé (skill verify)");
+  }
+}
