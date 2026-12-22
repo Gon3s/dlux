@@ -25,8 +25,8 @@ Cibler le serveur prod : `--env server`.
 
 ## Fallback (sans Bruno CLI)
 
-Smoke test manuel des routes clés (voir section "Structure des endpoints API"
-du `CLAUDE.md`) avec `curl` :
+Smoke test manuel des routes clés (voir la section "REST API"
+du `README.md`) avec `curl` :
 
 ```bash
 curl -s localhost:8000/api/v1/status

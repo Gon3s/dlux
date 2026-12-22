@@ -38,7 +38,9 @@ proche (`favorites` = CRUD simple, `notifications` = CRUD + scheduler,
 ## 4. Vérification
 
 - `run-tests` (backend) puis `quality-gate` (lint + build).
-- Mettre à jour `CLAUDE.md` : section endpoints API + table "Fichiers importants".
+- `verify` si une page change.
+- Mettre à jour la table "REST API" du `README.md`, et la carte du code de
+  `CLAUDE.md` si un point d'entrée est ajouté.
 
 ## Critère de succès
 
