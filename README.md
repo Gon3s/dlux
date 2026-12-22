@@ -192,6 +192,8 @@ The backend serves the pre-built frontend as static files - a single port handle
 | `WS` | `/ws/queue` | Real-time queue state |
 
 A full [Bruno](https://www.usebruno.com/) collection is available in `bruno/`.
+It reads the token from the `API_TOKEN` environment variable. `bruno/read` is the
+read-only smoke test; `bruno/write` only runs against an isolated local backend.
 All API calls require `Authorization: Bearer <API_TOKEN>`. The web interface
 exchanges this token for an HTTP-only session cookie on the login screen.
 

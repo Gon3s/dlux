@@ -12,7 +12,7 @@ montre. Les autres contrôles ont leur propre skill :
 |---|---|
 | Logique backend | `run-tests` |
 | Avant un commit ou une PR | `quality-gate` |
-| Endpoint | `api-smoke`, uniquement sur le backend isolé ci-dessous, jamais `--env server` : la collection crée des téléchargements et modifie les réglages. Elle n'envoie pas de jeton : attendre des 401 sur les routes protégées. |
+| Endpoint | `api-smoke`, sur le backend isolé ci-dessous |
 | Page, composant ou style | la suite de ce document |
 
 ## 1. Démarrer un backend isolé
