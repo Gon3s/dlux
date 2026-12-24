@@ -1,4 +1,6 @@
 import asyncio
+import re
+from itertools import permutations
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
@@ -458,6 +460,16 @@ class TestRunErrors:
         assert refreshed.status == "error"
 
 
+_CASE_VARIANTS = (
+    "percy.jackson.and.the.olympians.s03e08.final.VOSTFR.1080p.web.h264-higgsboson"
+    "-Wawacity.design",
+    "Percy.Jackson.and.the.Olympians.S03E07.I.Put.on.a.Few.Million.Extra.Pounds."
+    "VOSTFR.1080p.DSNP.WEB.H264-BYOR-Wawacity.design",
+    "Percy.Jackson.And.The.Olympians.S03E01.VOSTFR.1080p.WEB.EAC3.5.1.H264-FRQC"
+    "-Wawacity.rentals",
+)
+
+
 class TestResolveDest:
     @pytest.fixture(autouse=True)
     def _base(self, tmp_path):
@@ -527,3 +539,96 @@ class TestResolveDest:
     def test_rejects_unsafe_filename(self, service: DownloadService, evil: str) -> None:
         with pytest.raises(DownloadError):
             service._resolve_dest("films", evil)
+
+    @pytest.mark.parametrize("order", list(permutations(_CASE_VARIANTS)))
+    def test_case_variants_share_folders(
+        self, service: DownloadService, order: tuple[str, ...]
+    ) -> None:
+        parents = []
+        for filename in order:
+            dest = service._resolve_dest("series", filename)
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            assert dest.name == filename
+            parents.append(dest.parent)
+
+        # The first file received sets the case.
+        show = re.split(r"\.s\d\d", order[0], flags=re.IGNORECASE)[0].replace(".", " ")
+        assert set(parents) == {self.base / "Shows" / show / f"{show} - S03"}
+
+    @pytest.mark.parametrize("media_type", ["series", "mangas"])
+    def test_french_naming_reuses_folder_case(
+        self, service: DownloadService, media_type: str
+    ) -> None:
+        show_dir = self.base / "Shows" / "One Piece"
+        show_dir.mkdir(parents=True)
+
+        dest = service._resolve_dest(media_type, "one piece saison 2 ep3.avi")
+
+        assert dest == show_dir / "One Piece - S02" / "One Piece S02E03.avi"
+
+    def test_reuses_existing_season_folder_case(self, service: DownloadService) -> None:
+        season_dir = self.base / "Shows" / "Show Name" / "show name - s01"
+        season_dir.mkdir(parents=True)
+
+        dest = service._resolve_dest("series", "SHOW.NAME.S01E03.mkv")
+
+        assert dest == season_dir / "SHOW.NAME.S01E03.mkv"
+
+    def test_existing_duplicates_resolve_to_first_sorted(
+        self, service: DownloadService
+    ) -> None:
+        for name in ("show name", "Show Name"):
+            (self.base / "Shows" / name).mkdir(parents=True)
+
+        for filename in ("show.name.S01E01.mkv", "Show.Name.S01E02.mkv"):
+            dest = service._resolve_dest("series", filename)
+            assert dest.parent.parent == self.base / "Shows" / "Show Name"
+
+    @pytest.mark.parametrize(
+        ("existing", "incoming"),
+        [
+            ("Pokémon", "Pokemon"),
+            ("Pokemon", "Poke\u0301mon"),
+            ("Marvel's Show", "Marvels.Show"),
+            ("Marvel\u2019s Show", "Marvel.s.Show"),
+            ("Spider-Man", "Spider.Man"),
+            ("Spider Man", "Spiderman"),
+            ("Spider_Man", "Spider\u2013Man"),
+            ("Show Origins", "Show:.Origins"),
+            ("Show, The", "Show.The"),
+            ("Show (2005)", "Show.2005"),
+        ],
+    )
+    def test_name_variants_share_folders(
+        self, service: DownloadService, existing: str, incoming: str
+    ) -> None:
+        season_dir = self.base / "Shows" / existing / f"{existing} - S01"
+        season_dir.mkdir(parents=True)
+
+        dest = service._resolve_dest("series", f"{incoming}.S01E02.mkv")
+
+        assert dest.parent == season_dir
+
+    @pytest.mark.parametrize(
+        ("existing", "incoming"),
+        [
+            ("Doctor Who", "Doctor.Who.2005"),
+            ("Doctor Who 2005", "Doctor.Who"),
+            ("Doctor Who (1963)", "Doctor.Who.2005"),
+            ("K-On!", "K-On!!"),
+            ("Gintama", "Gintama°"),
+            ("Show", "Show?"),
+            ("Show", "Show+"),
+            ("Law & Order", "Law.and.Order"),
+            ("Law Order", "Law.&.Order"),
+            ("か", "が"),
+        ],
+    )
+    def test_different_names_stay_separate(
+        self, service: DownloadService, existing: str, incoming: str
+    ) -> None:
+        (self.base / "Shows" / existing).mkdir(parents=True)
+
+        dest = service._resolve_dest("series", f"{incoming}.S01E02.mkv")
+
+        assert dest.parent.parent.name == incoming.replace(".", " ")

@@ -6,7 +6,10 @@ description: Scaffolde un nouveau scraper de source de données pour DLux. Argum
 # add-scraper
 
 Crée `backend/app/scrapers/<nom>.py` implémentant `BaseScraper`. Le registre
-(`@register`) est automatique — aucune autre modification de câblage nécessaire.
+(`@register`) est automatique. Déclarer aussi la source :
+
+- `ScraperSource` dans `backend/app/models/domain.py` ;
+- `SCRAPER_SOURCES` dans `frontend/src/app/core/models/source.type.ts`.
 
 ## Prérequis
 
@@ -19,6 +22,7 @@ Implémenter les 3 méthodes abstraites ; `resolve_link` est optionnelle (overri
 si la source passe par dl-protect ou un intermédiaire) :
 
 ```python
+from app.models.domain import ScraperSource
 from app.scrapers.base import (
     BaseScraper, SearchResult, ProviderLinks, Episode, register,
 )
@@ -26,7 +30,7 @@ from app.scrapers.base import (
 
 @register
 class <Nom>Scraper(BaseScraper):
-    source_name = "$ARGUMENTS"
+    source_name = ScraperSource.<NOM>  # valeur "$ARGUMENTS"
 
     async def search(
         self, query="", category="films", year=None, limit=10, sort=None, page=1
@@ -53,5 +57,5 @@ class <Nom>Scraper(BaseScraper):
 ## Critère de succès
 
 Fichier créé, `import` du module OK, scraper visible via `get_scraper("$ARGUMENTS")`.
-Ajouter une ligne dans la table **Sources actuelles** du `CLAUDE.md`. Proposer un
+Proposer un
 test dans `backend/tests/test_scrapers.py`.

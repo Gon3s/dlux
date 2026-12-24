@@ -1,0 +1,21 @@
+meta {
+  name: Retry download
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/v1/downloads/{{downloadId}}/retry
+  body: none
+  auth: inherit
+}
+
+tests {
+  test("status 200", function() {
+    expect(res.status).to.equal(200);
+  });
+
+  test("has download_id", function() {
+    expect(res.body).to.have.property("download_id");
+  });
+}

@@ -3,6 +3,7 @@ import json
 import logging
 import re
 import time
+import unicodedata
 from datetime import UTC, datetime
 from pathlib import Path
 from urllib.parse import urlparse
@@ -37,6 +38,11 @@ _DB_UPDATE_INTERVAL = 2.0  # seconds between DB writes during streaming
 _WS_EMIT_INTERVAL = 0.5  # seconds between WebSocket events during streaming
 # No total timeout (large files), but abort if no data for 60s (stalled connection)
 _HTTP_TIMEOUT = aiohttp.ClientTimeout(total=None, sock_connect=30, sock_read=60)
+# Characters that do not tell two show names apart: spaces, dots, underscores,
+# hyphens and dashes, apostrophes, colons, commas and parentheses.
+_IGNORED_IN_DIR_NAMES = re.compile(r"[\s._\-\u2010-\u2015'\u2018\u2019`:,()]+")
+# Latin accents once decomposed; other marks (e.g. Japanese dakuten) are kept.
+_ACCENTS = re.compile(r"[\u0300-\u036f]")
 _MAGNET_READY_STATUSES = {"ready", "downloaded", "completed", "complete"}
 _MAGNET_ERROR_STATUSES = {"error", "dead", "failed", "magnet_error", "virus"}
 
@@ -403,6 +409,33 @@ class DownloadService:
         return base
 
     @staticmethod
+    def _dir_key(name: str) -> str:
+        """Return the key under which two directory names are equivalent.
+
+        Ignores case, accents and ``_IGNORED_IN_DIR_NAMES``. Digits are kept,
+        so shows told apart by their year stay separate.
+        """
+        bare = _ACCENTS.sub("", unicodedata.normalize("NFD", name))
+        return _IGNORED_IN_DIR_NAMES.sub("", bare).casefold()
+
+    @staticmethod
+    def _existing_dir_name(parent: Path, name: str) -> str:
+        """Return the directory of ``parent`` equivalent to ``name``.
+
+        Falls back to ``name`` when there is none. If several directories are
+        equivalent, the first one in sorted order is always chosen.
+        """
+        if not parent.is_dir():
+            return name
+        wanted = DownloadService._dir_key(name)
+        matches = sorted(
+            entry.name
+            for entry in parent.iterdir()
+            if DownloadService._dir_key(entry.name) == wanted and entry.is_dir()
+        )
+        return matches[0] if matches else name
+
+    @staticmethod
     def _jellyfin_episode_name(filename: str, show: str, season: int) -> str:
         """Rename a series file to the ``Show SxxEyy.ext`` form Jellyfin needs.
 
@@ -449,8 +482,12 @@ class DownloadService:
                 show = self._safe_component(m.group(1).replace(".", " ").strip())
                 num = int(m.group(2) or m.group(3))
                 season = f"S{num:02d}"  # e.g. S01
+                # Release names vary in spelling: reuse the folders already there.
+                show = self._existing_dir_name(base / "Shows", show)
+                show_dir = base / "Shows" / show
+                season_dir = self._existing_dir_name(show_dir, f"{show} - {season}")
                 filename = self._jellyfin_episode_name(filename, show, num)
-                dest = base / "Shows" / show / f"{show} - {season}" / filename
+                dest = show_dir / season_dir / filename
             else:
                 dest = base / "Shows" / filename
         else:

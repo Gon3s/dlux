@@ -1,0 +1,31 @@
+meta {
+  name: Wait for error
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/api/v1/downloads/{{downloadId}}
+  body: none
+  auth: inherit
+}
+
+script:post-response {
+  // Sans clé debrid, le téléchargement doit finir en erreur : attendre 30 s au plus.
+  const tries = (bru.getVar("waitTries") || 0) + 1;
+  bru.setVar("waitTries", tries);
+  const waiting = res.status === 200 && res.body.status !== "error" && tries < 30;
+  bru.setVar("waiting", waiting);
+  if (waiting) {
+    await bru.sleep(1000);
+    bru.runner.setNextRequest("Wait for error");
+  }
+}
+
+tests {
+  if (!bru.getVar("waiting")) {
+    test("status is error", function() {
+      expect(res.body.status).to.equal("error");
+    });
+  }
+}

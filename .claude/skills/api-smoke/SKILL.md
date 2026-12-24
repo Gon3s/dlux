@@ -1,44 +1,41 @@
 ---
 name: api-smoke
-description: Vérifie que les endpoints de l'API backend DLux répondent, via la collection Bruno (dossier bruno/). À utiliser après un démarrage du backend, avant un déploiement, ou quand l'utilisateur demande de "tester l'API / vérifier les endpoints".
+description: Vérifie que les endpoints de l'API backend DLux répondent, via la collection Bruno (dossier bruno/), en lecture seule par défaut. À utiliser après un démarrage du backend, quand un endpoint change, ou quand l'utilisateur demande de "tester l'API / vérifier les endpoints".
 ---
 
 # api-smoke
 
-Joue la collection Bruno `bruno/` (DLux API) contre une cible pour un smoke test
-des endpoints (search, downloads, episodes, history, favorites, settings, status).
+Ne jamais lancer la collection contre la production.
 
-## Prérequis
+| Dossier de `bruno/` | Contenu | Quand |
+|---|---|---|
+| `read/` | Lectures, sans appel à Wawacity | Par défaut |
+| `source/` | Recherche et épisodes, interroge le vrai Wawacity | Si le scraper change. Un 503 peut venir du site. |
+| `write/` | Téléchargements, favoris, historique, réglages | Si une route d'écriture change |
 
-- Backend lancé (`cd backend && uv run uvicorn app.main:app --port 8000`).
-- CLI Bruno : `npx @usebruno/cli` (pas d'install globale requise).
-- Environnements dispo : `bruno/environments/local.bru` et `server.bru`.
+## Lancer
 
-## Étapes
-
-```bash
-cd bruno
-npx @usebruno/cli run . --env local
-```
-
-Cibler le serveur prod : `--env server`.
-
-## Fallback (sans Bruno CLI)
-
-Smoke test manuel des routes clés (voir section "Structure des endpoints API"
-du `CLAUDE.md`) avec `curl` :
+Démarrer le backend isolé du skill `verify` (étape 1, la construction du frontend est
+inutile ici), puis :
 
 ```bash
-curl -s localhost:8000/api/v1/status
-curl -s "localhost:8000/api/v1/search?source=wawacity&category=films"
-curl -s localhost:8000/api/v1/downloads
-curl -s localhost:8000/api/v1/favorites
-curl -s localhost:8000/api/v1/notifications
-curl -s localhost:8000/api/v1/history
-curl -s localhost:8000/api/v1/settings
+cd bruno && API_TOKEN=verify npx @usebruno/cli run read -r --env isolated
 ```
+
+Remplacer `read` par `source` ou `write` selon le tableau. Arrêter le backend à la fin.
+
+- Le jeton vient toujours de la variable `API_TOKEN`. Ne jamais l'écrire dans un `.bru`.
+- `--env local` vise un backend de développement sur le port 8000, avec son propre
+  `API_TOKEN`. S'en tenir à `read`.
+- `write/` refuse chaque requête avant l'envoi si la cible n'est pas
+  `http://127.0.0.1:8010` ou si le jeton n'est pas `verify`. Ne pas contourner ce refus.
+- `write/` crée un téléchargement factice, qui doit finir en erreur faute de clé debrid.
+
+## Ajouter une requête
+
+`auth: inherit`, dans `read/` si elle ne modifie rien, sinon dans `write/`.
 
 ## Critère de succès
 
-Toutes les requêtes Bruno passent (assertions vertes) / tous les `curl`
-renvoient 2xx. Rapporter toute route en erreur avec son code HTTP.
+Toutes les requêtes du dossier lancé passent. Rapporter toute route en erreur avec son
+code HTTP.
