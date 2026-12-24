@@ -403,6 +403,23 @@ class DownloadService:
         return base
 
     @staticmethod
+    def _existing_dir_name(parent: Path, name: str) -> str:
+        """Return the directory of ``parent`` matching ``name`` ignoring case.
+
+        Falls back to ``name`` when there is none. If several directories differ
+        only by case, the first one in sorted order is always chosen.
+        """
+        if not parent.is_dir():
+            return name
+        wanted = name.casefold()
+        matches = sorted(
+            entry.name
+            for entry in parent.iterdir()
+            if entry.name.casefold() == wanted and entry.is_dir()
+        )
+        return matches[0] if matches else name
+
+    @staticmethod
     def _jellyfin_episode_name(filename: str, show: str, season: int) -> str:
         """Rename a series file to the ``Show SxxEyy.ext`` form Jellyfin needs.
 
@@ -449,8 +466,12 @@ class DownloadService:
                 show = self._safe_component(m.group(1).replace(".", " ").strip())
                 num = int(m.group(2) or m.group(3))
                 season = f"S{num:02d}"  # e.g. S01
+                # Release names vary in case: reuse the folders already there.
+                show = self._existing_dir_name(base / "Shows", show)
+                show_dir = base / "Shows" / show
+                season_dir = self._existing_dir_name(show_dir, f"{show} - {season}")
                 filename = self._jellyfin_episode_name(filename, show, num)
-                dest = base / "Shows" / show / f"{show} - {season}" / filename
+                dest = show_dir / season_dir / filename
             else:
                 dest = base / "Shows" / filename
         else:
