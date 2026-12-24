@@ -20,6 +20,11 @@ façons de publier, au choix :
   construit les images et laisse la release telle quelle (titre et notes
   conservés).
 
+Les PR Dependabot mineures et patch (uv, npm) sont fusionnées automatiquement une
+fois la CI verte. Faite avec le `GITHUB_TOKEN`, cette fusion ne déclenche aucun
+workflow sur `main` : la mise à jour n'arrive dans les images qu'au prochain push
+manuel ou tag `v*`.
+
 ### Déploiement via Portainer (méthode utilisée en prod)
 
 Portainer → Stacks → Add stack → Repository → `docker-compose.yml`
