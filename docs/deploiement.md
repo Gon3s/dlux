@@ -9,6 +9,11 @@ Les images sont buildées automatiquement par GitHub Actions et poussées sur
 immuables `X.Y.Z` et crée la release GitHub correspondante. Le
 `docker-compose.yml` référence ces images - pas de `build:` local.
 
+Les PR Dependabot mineures et patch (uv, npm) sont fusionnées automatiquement une
+fois la CI verte. Faite avec le `GITHUB_TOKEN`, cette fusion ne déclenche aucun
+workflow sur `main` : la mise à jour n'arrive dans les images qu'au prochain push
+manuel ou tag `v*`.
+
 ### Déploiement via Portainer (méthode utilisée en prod)
 
 Portainer → Stacks → Add stack → Repository → `docker-compose.yml`
