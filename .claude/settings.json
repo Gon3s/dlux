@@ -41,7 +41,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "cmd=$(jq -r '.tool_input.command // empty'); if echo \"$cmd\" | grep -qE 'git push[[:space:]].*[[:space:]]main'; then echo '{\"continue\":false,\"stopReason\":\"Push direct sur main bloque. Developpe sur la branche v2.\"}'; fi || true",
+            "command": "cmd=$(jq -r '.tool_input.command // empty'); if echo \"$cmd\" | sed -E 's/[0-9]*>&[0-9-]+//g; s/&>//g' | tr ';&|' '\\n\\n\\n' | grep -qE \"git push([[:space:]].*)?[[:space:]:+\\\"'](refs/heads/)?main([[:space:]\\\"')]|\\$)\"; then echo '{\"continue\":false,\"stopReason\":\"Push direct sur main bloque. Passe par une branche et une PR.\"}'; fi || true",
             "timeout": 5
           }
         ]
