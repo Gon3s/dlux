@@ -34,7 +34,8 @@ Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>"
 git push -u origin HEAD
 gh pr create --fill
 ```
-- Mettre à jour `CLAUDE.md` (endpoints / fichiers) si l'API ou la structure a changé.
+- Mettre à jour `README.md` (endpoints, variables) et `CLAUDE.md` (carte du code)
+  si l'API ou la structure a changé.
 - Lier l'issue dans le corps de la PR (`Closes #<numero>`).
 - Terminer le corps de PR par :
   `🤖 Generated with [Claude Code](https://claude.com/claude-code)`
