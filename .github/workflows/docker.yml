@@ -147,4 +147,13 @@ jobs:
       - name: Publish release notes
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes --title "DLux $GITHUB_REF_NAME"
+        run: |
+          # Une release publiée à la main crée le tag : elle existe déjà, ne pas y toucher.
+          if output=$(gh release view "$GITHUB_REF_NAME" --json url --jq .url 2>&1); then
+            echo "La release $GITHUB_REF_NAME existe déjà, laissée telle quelle : $output"
+          elif [[ "$output" == "release not found" ]]; then
+            gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes --title "DLux $GITHUB_REF_NAME"
+          else
+            echo "$output" >&2
+            exit 1
+          fi

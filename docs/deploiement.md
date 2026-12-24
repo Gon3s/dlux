@@ -6,8 +6,19 @@ Variables d'environnement : tableau complet dans le [README](../README.md#-all-e
 
 Les images sont buildées automatiquement par GitHub Actions et poussées sur
 `ghcr.io` à chaque push sur `main`. Un tag Git `vX.Y.Z` publie aussi les images
-immuables `X.Y.Z` et crée la release GitHub correspondante. Le
-`docker-compose.yml` référence ces images - pas de `build:` local.
+immuables `X.Y.Z`. Le `docker-compose.yml` référence ces images - pas de `build:`
+local.
+
+### Publier une release
+
+Les versions du backend, du bot et du frontend doivent correspondre au tag. Deux
+façons de publier, au choix :
+
+- **Pousser le tag** `vX.Y.Z` : une fois les images construites, GitHub Actions
+  crée la release avec des notes générées.
+- **Publier la release à la main** sur GitHub, ce qui crée le tag : GitHub Actions
+  construit les images et laisse la release telle quelle (titre et notes
+  conservés).
 
 ### Déploiement via Portainer (méthode utilisée en prod)
 
