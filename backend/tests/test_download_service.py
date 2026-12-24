@@ -583,3 +583,52 @@ class TestResolveDest:
         for filename in ("show.name.S01E01.mkv", "Show.Name.S01E02.mkv"):
             dest = service._resolve_dest("series", filename)
             assert dest.parent.parent == self.base / "Shows" / "Show Name"
+
+    @pytest.mark.parametrize(
+        ("existing", "incoming"),
+        [
+            ("Pokémon", "Pokemon"),
+            ("Pokemon", "Poke\u0301mon"),
+            ("Marvel's Show", "Marvels.Show"),
+            ("Marvel\u2019s Show", "Marvel.s.Show"),
+            ("Spider-Man", "Spider.Man"),
+            ("Spider Man", "Spiderman"),
+            ("Spider_Man", "Spider\u2013Man"),
+            ("Show Origins", "Show:.Origins"),
+            ("Show, The", "Show.The"),
+            ("Show (2005)", "Show.2005"),
+        ],
+    )
+    def test_name_variants_share_folders(
+        self, service: DownloadService, existing: str, incoming: str
+    ) -> None:
+        season_dir = self.base / "Shows" / existing / f"{existing} - S01"
+        season_dir.mkdir(parents=True)
+
+        dest = service._resolve_dest("series", f"{incoming}.S01E02.mkv")
+
+        assert dest.parent == season_dir
+
+    @pytest.mark.parametrize(
+        ("existing", "incoming"),
+        [
+            ("Doctor Who", "Doctor.Who.2005"),
+            ("Doctor Who 2005", "Doctor.Who"),
+            ("Doctor Who (1963)", "Doctor.Who.2005"),
+            ("K-On!", "K-On!!"),
+            ("Gintama", "Gintama°"),
+            ("Show", "Show?"),
+            ("Show", "Show+"),
+            ("Law & Order", "Law.and.Order"),
+            ("Law Order", "Law.&.Order"),
+            ("か", "が"),
+        ],
+    )
+    def test_different_names_stay_separate(
+        self, service: DownloadService, existing: str, incoming: str
+    ) -> None:
+        (self.base / "Shows" / existing).mkdir(parents=True)
+
+        dest = service._resolve_dest("series", f"{incoming}.S01E02.mkv")
+
+        assert dest.parent.parent.name == incoming.replace(".", " ")
