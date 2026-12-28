@@ -526,7 +526,7 @@ wheels = [
 
 [[package]]
 name = "fastapi"
-version = "0.168.3"
+version = "0.168.4"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "annotated-doc" },
@@ -537,9 +537,9 @@ dependencies = [
     { name = "typing-extensions" },
     { name = "typing-inspection" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/10/90/26e35edac22d795c259f9c54dc97c28a08b53ec03c35225bfc5426974341/fastapi-0.168.3.tar.gz", hash = "sha256:cf94ae7ed632d1aefcd67c57367eef87550e553be913298775648f731fcc6c02", size = 569014, upload-time = "2026-12-17T21:44:07.009Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/22/6c/d99381b3fdd5762e1bde4242d4a1e104be4c5914f0f1d2acd841febc50ab/fastapi-0.168.4.tar.gz", hash = "sha256:20f79c987662b83fffef28c71b4893335f5019638e05ab99d9da7c836bed107a", size = 569264, upload-time = "2026-12-21T14:34:56.817Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/5e/96/f77bb3a0a3fdaa6877bbe4cebf2b9792e495a267c3ded1483fe73f296b58/fastapi-0.168.3-py3-none-any.whl", hash = "sha256:8e53f25ff06f116f30b2478938bce798b8456b2c0ae0d3ef91939ae423226fcb", size = 165471, upload-time = "2026-12-17T21:44:05.508Z" },
+    { url = "https://files.pythonhosted.org/packages/39/36/29dcafbb49f78f9aa9b421c2f3594de4490cff8e69edeb464cdf4ce4b2ae/fastapi-0.168.4-py3-none-any.whl", hash = "sha256:93a769d406576581ac037d6f4b6a16f065b6a010f4749175a11a20506cafaf66", size = 165487, upload-time = "2026-12-21T14:34:55.367Z" },
 ]
 
 [[package]]
@@ -1165,11 +1165,11 @@ wheels = [
 
 [[package]]
 name = "mycdp"
-version = "1.4.2"
+version = "1.4.3"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/e4/0b/137cafe5a135345108e796f68dfefa657e1292e16ddfee091086bcf5ba22/mycdp-1.4.2.tar.gz", hash = "sha256:77840fd9aeeb983a3f986a12e9eafa605fd852821e77a1d4dbe8c77b2a12bfb5", size = 249253, upload-time = "2026-11-29T01:18:18.127Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/db/8f/d27344c70aebda42b82319f8bf41971f3886459a781cf0c189e9276f4f6e/mycdp-1.4.3.tar.gz", hash = "sha256:0a4b0d46cd2706e40f40a525c222a0947b99df0aa3cd1200debc6da796991126", size = 249486, upload-time = "2026-12-19T04:40:47.961Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/8c/16/87562608a8b1f0799a8d05723fcdbeecf51d5a3534899419eae3a205f625/mycdp-1.4.2-py3-none-any.whl", hash = "sha256:c979e74f34ebbf2f52b7669495c9044cdbcc00632061c9085fb34f2ea8256dfa", size = 277400, upload-time = "2026-11-29T01:18:16.942Z" },
+    { url = "https://files.pythonhosted.org/packages/38/36/39c062246baba0ecfa92cc0e504fa61127e6cfadae2f3008bbf0635c172f/mycdp-1.4.3-py3-none-any.whl", hash = "sha256:82ebf3ed045438117f3144194e2a1a95d5da175ff1eb9384b2b7b924319e35d5", size = 277656, upload-time = "2026-12-19T04:40:46.827Z" },
 ]
 
 [[package]]
@@ -1580,11 +1580,11 @@ sdist = { url = "https://files.pythonhosted.org/packages/e1/70/c7a4f46dbf06048c6
 
 [[package]]
 name = "pygments"
-version = "2.21.0"
+version = "2.21.1"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/49/2e/ced460408999b33da6b31b0021b0f37d329e202d4169aeb164493778f25b/pygments-2.21.0.tar.gz", hash = "sha256:610ca751c9bc2492b38eb9a38a7fbc93edbbb2d7182edaf34e66ae493dee5c8c", size = 5005329, upload-time = "2026-08-17T08:02:48.824Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/79/ed/5d12f19e8ad5e6a2ba0e1e10cdb1de6ee77a266065dc893645412aeb82bc/pygments-2.21.1.tar.gz", hash = "sha256:53c6f74de0141a082ac434e208b3f467b4698804b75b40e5e1570f331b04243d", size = 5025033, upload-time = "2026-12-22T15:22:01.358Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/71/46/17f022dd3e953bf20a04a028a21ec746d942f8d2af30fa0f124fa0e6a684/pygments-2.21.0-py3-none-any.whl", hash = "sha256:2363c69b61c4a97c838da3b130dcd6468f4848992b21a82f2a63ec34377137d9", size = 1250147, upload-time = "2026-08-17T08:02:44.912Z" },
+    { url = "https://files.pythonhosted.org/packages/1e/69/7571ad1e4f4bc84a53d917d18e4cf0b75c2c71b2ee5baeb44637a91c47f6/pygments-2.21.1-py3-none-any.whl", hash = "sha256:25abec17e464ad42ce80606a0f2f9d9097c59868e168ec41f28620c1d74f15e6", size = 1256096, upload-time = "2026-12-22T15:21:59.604Z" },
 ]
 
 [[package]]
@@ -1916,7 +1916,7 @@ wheels = [
 
 [[package]]
 name = "seleniumbase"
-version = "4.60.3"
+version = "4.60.5"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "attrs" },
@@ -1978,9 +1978,9 @@ dependencies = [
     { name = "wheel" },
     { name = "wsproto" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/46/79/deddefaecd685e5c6c886646b1c2471b48a6e39dd24fa5dd3a839ce87b28/seleniumbase-4.60.3.tar.gz", hash = "sha256:9cbe1e1c894614ab54e55b14cd6d56e89eb527b500a6244ac02acb69e35b8e58", size = 703768, upload-time = "2026-12-17T02:52:14.432Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/c1/32/d17b91a23b8e66df49019fd7d1ced1f135997bf2ccebad77e4f93da8f67b/seleniumbase-4.60.5.tar.gz", hash = "sha256:dda42834a14788532a5b2850653f9c7fa6138d8c9cedd1f851c72a4a5efd800f", size = 705281, upload-time = "2026-12-24T06:07:52.287Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/c3/bc/94749d2633fa2a90f8a2d434769f0dc7555c2e6030d9ecda10b286b713be/seleniumbase-4.60.3-py3-none-any.whl", hash = "sha256:ea4f127a8b7485a1fb7eec6cbf141b2e93bbc8ae56cea19d1ad66caf17f64270", size = 694288, upload-time = "2026-12-17T02:52:11.165Z" },
+    { url = "https://files.pythonhosted.org/packages/e7/8f/d8a0c13620cbfd2d963cafb5c222aacbb6827c9955b00db16a53cf84647c/seleniumbase-4.60.5-py3-none-any.whl", hash = "sha256:b832e3d293d0d948aa7178a947e00b88d7372504c1a9cd04a951b9723a704dcb", size = 695663, upload-time = "2026-12-24T06:07:49.088Z" },
 ]
 
 [[package]]
@@ -2021,11 +2021,11 @@ wheels = [
 
 [[package]]
 name = "soupsieve"
-version = "4.1.5"
+version = "4.1.6"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/6a/1a/6be7f2948e3451db491bda7a8aaa4838d93c41953a3bc450ddba343b2038/soupsieve-4.1.5.tar.gz", hash = "sha256:ecf116ecab8a6e45683751760e7b0808a830695ee0323ccb297bb25cb2f40646", size = 193121, upload-time = "2026-12-12T18:35:43.733Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/57/81/cca525e61310a48ce0e1e52e91e6decd9dbdf3c2c349ff650a97fb401378/soupsieve-4.1.6.tar.gz", hash = "sha256:7bf8e1f92ffd3fffa5ed6e6bea5522ffebb7ea54e1d50e53552f3f5973bd6290", size = 206795, upload-time = "2026-12-19T16:47:36.533Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/c5/3b/91a60d8304276888a5f4cbf0430de9d8fe68e5ac15e0721f858d368c4011/soupsieve-4.1.5-py3-none-any.whl", hash = "sha256:dc826c879da19a5f4bac5bc326dbf02972eaae9fb63da33737ffa176112e073e", size = 62697, upload-time = "2026-12-12T18:35:42.488Z" },
+    { url = "https://files.pythonhosted.org/packages/68/61/738a07f9d9db838bb0b81d3c99f3e0c812cbff141863174fcd6d5dea5517/soupsieve-4.1.6-py3-none-any.whl", hash = "sha256:85558f511c7d71e6695637939f3ff5997d54100abeca44df0d02903fe9368808", size = 66010, upload-time = "2026-12-19T16:47:35.489Z" },
 ]
 
 [[package]]
