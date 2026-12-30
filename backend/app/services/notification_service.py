@@ -1,15 +1,17 @@
 import asyncio
+import json
 import logging
 from datetime import UTC, datetime
+from urllib.parse import quote
 
 import aiohttp
-from sqlalchemy import select
+from sqlalchemy import delete, select
 
 from app.config import settings
 from app.core.queue import download_queue
 from app.database import AsyncSessionLocal
-from app.models.domain import MediaType
-from app.models.orm import Notification
+from app.models.domain import DownloadStatus, MediaType
+from app.models.orm import Download, Notification, WatchedDownload
 from app.models.schemas import DownloadCreate
 from app.scrapers.base import get_scraper
 from app.services.download_service import DownloadService
@@ -122,9 +124,9 @@ class NotificationScheduler:
             )
 
         if not is_first_check and notif.auto_download:
-            await self._enqueue_new_episodes(notif, new_episodes)
-
-        if not is_first_check and notif.discord_notify and settings.bot_notify_url:
+            # The Discord message is sent when each download ends.
+            await self._enqueue_new_episodes(notif, new_episodes, new_count)
+        elif not is_first_check and notif.discord_notify and settings.bot_notify_url:
             await self._notify_discord(notif, len(new_episodes), new_count)
 
         async with AsyncSessionLocal() as session:
@@ -135,11 +137,15 @@ class NotificationScheduler:
                 await session.commit()
 
     async def _enqueue_new_episodes(
-        self, notif: Notification, new_episodes: list
+        self, notif: Notification, new_episodes: list, total: int
     ) -> None:
         async with AsyncSessionLocal() as session:
             service = DownloadService(session)
             for ep in new_episodes:
+                payload = {
+                    **self._build_payload(notif, 1, total),
+                    "episode": ep.title,
+                }
                 url = _pick_url(ep.provider_links)
                 if not url:
                     logger.warning(
@@ -147,6 +153,8 @@ class NotificationScheduler:
                         ep.number,
                         notif.title,
                     )
+                    if notif.discord_notify and settings.bot_notify_url:
+                        await self._send_discord({**payload, "status": "failure"})
                     continue
                 alt_urls: list[str] = []
                 for pl in ep.provider_links:
@@ -161,6 +169,14 @@ class NotificationScheduler:
                     alternative_urls=alt_urls,
                 )
                 download = await service.create(data)
+                # Saved before enqueuing so that a fast download cannot miss it.
+                if notif.discord_notify:
+                    session.add(
+                        WatchedDownload(
+                            download_id=download.id, payload=json.dumps(payload)
+                        )
+                    )
+                    await session.commit()
                 await download_queue.enqueue(download.id)
                 logger.info(
                     "Enqueued episode %s of %s (download %s)",
@@ -169,11 +185,46 @@ class NotificationScheduler:
                     download.id,
                 )
 
+    async def notify_download_result(self, download_id: str) -> None:
+        """Send the Discord result of a watched download, if it has ended.
+
+        A success is sent once. After a failure the link is kept, so that a
+        retry reports its own result.
+        """
+        async with AsyncSessionLocal() as session:
+            watched = await session.get(WatchedDownload, download_id)
+            if watched is None:
+                return
+            download = await session.get(Download, download_id)
+            if download is None:
+                return
+            if download.status == DownloadStatus.COMPLETED:
+                status = "success"
+                # Claim the row before sending: only one caller may report it.
+                claimed = await session.execute(
+                    delete(WatchedDownload).where(
+                        WatchedDownload.download_id == download_id
+                    )
+                )
+                await session.commit()
+                if not claimed.rowcount:
+                    return
+            elif download.status == DownloadStatus.ERROR:
+                status = "failure"
+            else:
+                return
+            payload = json.loads(watched.payload)
+
+        if settings.bot_notify_url:
+            await self._send_discord({**payload, "status": status})
+
     async def _notify_discord(
         self, notif: Notification, new_count: int, total: int
     ) -> None:
-        from urllib.parse import quote
+        payload = self._build_payload(notif, new_count, total)
+        await self._send_discord({**payload, "status": "detected"})
 
+    def _build_payload(self, notif: Notification, new_count: int, total: int) -> dict:
         app_url = ""
         if settings.app_public_url:
             app_url = (
@@ -181,7 +232,7 @@ class NotificationScheduler:
                 f"?q={quote(notif.title)}&source={notif.source}&category=series"
             )
 
-        payload = {
+        return {
             "title": notif.title,
             "url": notif.url,
             "app_url": app_url,
@@ -189,6 +240,9 @@ class NotificationScheduler:
             "total": total,
             "poster_url": notif.poster_url,
         }
+
+    async def _send_discord(self, payload: dict) -> None:
+        title = payload["title"]
         timeout = aiohttp.ClientTimeout(total=10)
         try:
             async with aiohttp.ClientSession() as http:
@@ -202,10 +256,10 @@ class NotificationScheduler:
                         logger.warning(
                             "Bot notify returned %d for %s",
                             resp.status,
-                            notif.title,
+                            title,
                         )
         except Exception:
-            logger.exception("Failed to send Discord notification for %s", notif.title)
+            logger.exception("Failed to send Discord notification for %s", title)
 
 
 notification_scheduler = NotificationScheduler()
