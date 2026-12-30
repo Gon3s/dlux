@@ -23,8 +23,7 @@ attraper les régressions avant le push.
    cd backend
    uv run ruff check --config pyproject.toml ../bot
    ```
-   La CI ne contrôle pas le bot, qui a des erreurs anciennes : seules celles des
-   lignes modifiées bloquent, signaler le nombre des autres.
+   La CI ne contrôle pas le bot : ce contrôle local est le seul.
 
 3. **Frontend — build + tests**
    ```bash
@@ -36,7 +35,7 @@ attraper les régressions avant le push.
 
 ## Critère de succès
 
-`ruff check` sans erreur sur le backend, `ng build` et `ng test` terminés sans erreur. Si `ruff format` a
+`ruff check` sans erreur sur le backend et le bot, `ng build` et `ng test` terminés sans erreur. Si `ruff format` a
 modifié des fichiers, les signaler (ils font partie du diff à committer).
 
 Si une étape échoue, s'arrêter, rapporter l'erreur exacte, ne pas committer.
