@@ -26,7 +26,7 @@ humains, à Codex et à Claude Code.
   file, interruption du worker et nettoyage du fichier partiel.
 - [ ] Télécharger vers un fichier `.part`, contrôler la taille lorsqu'elle est
   connue, puis effectuer un renommage atomique.
-- [ ] Au démarrage, remettre en file les états transitoires `scraping`, `resolving`,
+- [x] Au démarrage, remettre en file les états transitoires `scraping`, `resolving`,
   `debriding` et `downloading`, pas seulement `queued`.
 - [ ] Empêcher l'écrasement silencieux d'un fichier final existant.
 - [ ] Définir le comportement en cas d'espace disque insuffisant avant et pendant
