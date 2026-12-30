@@ -35,7 +35,7 @@
 
 @if (saved()) {
   <div
-    class="fixed bottom-5 right-5 z-50 text-black text-xs font-black px-4 py-2.5 rounded-sm flex items-center gap-2 tracking-wider"
+    class="fixed bottom-5 max-md:bottom-18 right-5 z-50 text-black text-xs font-black px-4 py-2.5 rounded-sm flex items-center gap-2 tracking-wider"
     style="background: var(--lime)"
   >
     ✓ SAVED
@@ -200,7 +200,7 @@
             [type]="showApiKey() ? 'text' : 'password'"
             [ngModel]="activeDebridSecret()"
             (ngModelChange)="setActiveDebridSecret($event)"
-            class="flex-1 rounded-sm px-3 py-2 text-xs"
+            class="flex-1 max-md:min-w-0 rounded-sm px-3 py-2 text-xs"
             style="
               background: #111;
               border: 1px solid #1a1f10;

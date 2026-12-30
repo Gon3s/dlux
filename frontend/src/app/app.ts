@@ -11,7 +11,10 @@ import { AuthService } from '#core/services/auth.service';
       @if (auth.authenticated()) {
         <app-sidebar />
       }
-      <div [class.ml-52]="auth.authenticated()" class="flex-1 flex flex-col">
+      <div
+        [class]="auth.authenticated() ? 'md:ml-52 max-md:pb-14' : ''"
+        class="flex-1 flex flex-col max-md:min-w-0"
+      >
         <router-outlet />
       </div>
     </div>
