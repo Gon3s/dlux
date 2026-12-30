@@ -1,5 +1,6 @@
 import csv
 import logging
+import tomllib
 import uuid
 from contextlib import asynccontextmanager
 from datetime import UTC, datetime
@@ -22,6 +23,9 @@ from app.services.download_service import DownloadService
 from app.services.notification_service import notification_scheduler
 
 logger = logging.getLogger(__name__)
+
+_PYPROJECT = Path(__file__).resolve().parents[1] / "pyproject.toml"
+_VERSION: str = tomllib.loads(_PYPROJECT.read_text())["project"]["version"]
 
 _INTERRUPTED_STATUSES = (
     DownloadStatus.SCRAPING,
@@ -156,7 +160,7 @@ async def lifespan(app: FastAPI):
 def create_app() -> FastAPI:
     app = FastAPI(
         title="dl_discord_bot API",
-        version="2.4.0",
+        version=_VERSION,
         lifespan=lifespan,
     )
 

@@ -5,6 +5,7 @@ import { interval } from 'rxjs';
 import { ApiService } from '#core/services/api.service';
 import { WsService } from '#core/services/ws.service';
 import { AuthService } from '#core/services/auth.service';
+import { version } from '../../../../../package.json';
 
 @Component({
   selector: 'app-sidebar',
@@ -13,6 +14,8 @@ import { AuthService } from '#core/services/auth.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SidebarComponent {
+  protected readonly version = version;
+
   private readonly api = inject(ApiService);
   private readonly ws = inject(WsService);
   private readonly auth = inject(AuthService);
