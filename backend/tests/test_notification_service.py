@@ -223,4 +223,6 @@ async def test_without_auto_download_announces_detection(
 
     enqueue.assert_not_awaited()
     send.assert_awaited_once()
-    assert "status" not in send.await_args.args[0]
+    payload = send.await_args.args[0]
+    assert payload["status"] == "detected"
+    assert (payload["new_count"], payload["total"]) == (1, 2)

@@ -42,14 +42,20 @@ async def _handle_notify(request: web.Request) -> web.Response:
         logger.warning("DISCORD_CHANNEL_ID %d not found or bot not ready", channel_id)
         return web.json_response({"error": "channel not found"}, status=503)
 
+    # Par défaut (statut « detected ») : détection sans téléchargement automatique
+    heading = (
+        "Épisodes détectés, non téléchargés"
+        if new_count > 1
+        else "Épisode détecté, non téléchargé"
+    )
     kwargs: dict = {
-        "title": f"Nouveaux épisodes — {title}",
+        "title": f"{heading} — {title}",
         "description": (
-            f"**{new_count}** nouvel(s) épisode(s) disponible(s) ({total} au total)"
+            f"**{new_count}** nouvel(s) épisode(s) détecté(s), "
+            f"non téléchargé(s) ({total} au total)"
         ),
         "color": 0xA7D129,
     }
-    # Sans statut : détection seule, sans téléchargement automatique
     status = data.get("status")
     episode = data.get("episode", "")
     if status == "success":
