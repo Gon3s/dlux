@@ -9,7 +9,7 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 import aiohttp
-from sqlalchemy import select
+from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import settings
@@ -22,7 +22,7 @@ from app.models.domain import (
     ScraperSource,
     parse_media_type,
 )
-from app.models.orm import Download, History
+from app.models.orm import Download, History, WatchedDownload
 from app.models.schemas import DownloadCreate, WsProgressEvent
 from app.scrapers.base import BaseScraper, get_scraper
 from app.services.debrid import DebridClient, get_debrid_client
@@ -96,6 +96,7 @@ class DownloadService:
         if download is None:
             return False
         await self._session.delete(download)
+        await self._forget_watch(download_id)
         await self._session.commit()
         return True
 
@@ -104,6 +105,7 @@ class DownloadService:
         download = await self.get(download_id)
         if download is None:
             return None
+        await self._forget_watch(download_id)
         await self._set_status(
             download,
             DownloadStatus.CANCELLED,
@@ -120,6 +122,12 @@ class DownloadService:
             ).model_dump(),
         )
         return download
+
+    async def _forget_watch(self, download_id: str) -> None:
+        """Drop the pending Discord result of a download that will never end."""
+        await self._session.execute(
+            delete(WatchedDownload).where(WatchedDownload.download_id == download_id)
+        )
 
     async def retry(self, download_id: str) -> Download | None:
         """Reset a failed download and re-enqueue it."""
