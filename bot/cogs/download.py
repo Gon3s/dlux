@@ -2,10 +2,9 @@ import logging
 from typing import cast
 
 import discord
-from discord.ext import commands
-
 from client import BackendClient, BackendError
-from domain import MediaTypeInput, VALID_MEDIA_TYPE_INPUTS
+from discord.ext import commands
+from domain import VALID_MEDIA_TYPE_INPUTS, MediaTypeInput
 
 logger = logging.getLogger(__name__)
 
@@ -23,7 +22,10 @@ class DownloadCog(commands.Cog):
         self.bot = bot
         self.backend = backend
 
-    @commands.command(name="url", help="Télécharge une URL: !url <url> <media_type>  (movie|serie|manga)")
+    @commands.command(
+        name="url",
+        help="Télécharge une URL: !url <url> <media_type>  (movie|serie|manga)",
+    )
     async def url(
         self,
         ctx: commands.Context,
@@ -37,7 +39,10 @@ class DownloadCog(commands.Cog):
         if media_type is None or media_type not in VALID_MEDIA_TYPE_INPUTS:
             embed = discord.Embed(
                 title="Type de média invalide",
-                description="Types disponibles: `movie`, `serie`, `manga`\nEx: `!url https://... movie`",
+                description=(
+                    "Types disponibles: `movie`, `serie`, `manga`\n"
+                    "Ex: `!url https://... movie`"
+                ),
                 color=discord.Color.red(),
             )
             await ctx.send(embed=embed)
@@ -54,7 +59,10 @@ class DownloadCog(commands.Cog):
             )
         except BackendError as exc:
             logger.error("url backend error: %s", exc)
-            await ctx.send(f"Erreur backend ({exc.status}): impossible d'enqueue le téléchargement.")
+            await ctx.send(
+                f"Erreur backend ({exc.status}): "
+                "impossible d'enqueue le téléchargement."
+            )
             return
 
         embed = discord.Embed(
@@ -65,14 +73,18 @@ class DownloadCog(commands.Cog):
         embed.add_field(name="Statut", value=result["status"], inline=True)
         await ctx.send(embed=embed)
 
-    @commands.command(name="status", help="Affiche la file de téléchargement et le statut du serveur")
+    @commands.command(
+        name="status", help="Affiche la file de téléchargement et le statut du serveur"
+    )
     async def status(self, ctx: commands.Context) -> None:
         try:
             status_data = await self.backend.get_status()
             downloads = await self.backend.get_downloads()
         except BackendError as exc:
             logger.error("status backend error: %s", exc)
-            await ctx.send(f"Erreur backend ({exc.status}): impossible de récupérer le statut.")
+            await ctx.send(
+                f"Erreur backend ({exc.status}): impossible de récupérer le statut."
+            )
             return
 
         debrid_ok = status_data.get("debrid_ok", status_data.get("alldebrid_ok"))
@@ -80,17 +92,32 @@ class DownloadCog(commands.Cog):
         debrid_provider = status_data.get("debrid_provider", "alldebrid")
 
         embed = discord.Embed(title="Statut du serveur", color=discord.Color.blurple())
-        embed.add_field(name=f"Debrid ({debrid_provider})", value=debrid_icon, inline=True)
-        embed.add_field(name="File", value=str(status_data.get("queue_size", 0)), inline=True)
-        embed.add_field(name="Actifs", value=str(status_data.get("active", 0)), inline=True)
-        embed.add_field(name="Disque libre", value=f"{status_data.get('disk_free_gb', 0):.1f} Go", inline=True)
+        embed.add_field(
+            name=f"Debrid ({debrid_provider})", value=debrid_icon, inline=True
+        )
+        embed.add_field(
+            name="File", value=str(status_data.get("queue_size", 0)), inline=True
+        )
+        embed.add_field(
+            name="Actifs", value=str(status_data.get("active", 0)), inline=True
+        )
+        embed.add_field(
+            name="Disque libre",
+            value=f"{status_data.get('disk_free_gb', 0):.1f} Go",
+            inline=True,
+        )
 
         if downloads:
             lines = []
             for dl in downloads[:10]:
                 pct = dl.get("progress_pct", 0)
                 bar = "█" * int(pct / 10) + "░" * (10 - int(pct / 10))
-                lines.append(f"`{bar}` {pct:.0f}% — {dl.get('title', dl['id'])[:40]} [{dl['status']}]")
-            embed.add_field(name="Téléchargements actifs", value="\n".join(lines), inline=False)
+                lines.append(
+                    f"`{bar}` {pct:.0f}% — "
+                    f"{dl.get('title', dl['id'])[:40]} [{dl['status']}]"
+                )
+            embed.add_field(
+                name="Téléchargements actifs", value="\n".join(lines), inline=False
+            )
 
         await ctx.send(embed=embed)
