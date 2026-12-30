@@ -1,12 +1,10 @@
-import asyncio
 import logging
 from typing import cast
 
 import discord
-from discord.ext import commands
-
 from client import BackendClient, BackendError
-from domain import CATEGORY_TO_MEDIA_TYPE, Category, VALID_CATEGORIES
+from discord.ext import commands
+from domain import CATEGORY_TO_MEDIA_TYPE, VALID_CATEGORIES, Category
 
 logger = logging.getLogger(__name__)
 
@@ -29,7 +27,9 @@ class SearchCog(commands.Cog):
         self.bot = bot
         self.backend = backend
 
-    @commands.command(name="search", help="Recherche: !search <query> <category> [year] [count=3]")
+    @commands.command(
+        name="search", help="Recherche: !search <query> <category> [year] [count=3]"
+    )
     async def search(
         self,
         ctx: commands.Context,
@@ -45,7 +45,10 @@ class SearchCog(commands.Cog):
         if category is None or category not in VALID_CATEGORIES:
             embed = discord.Embed(
                 title="Catégorie invalide",
-                description="Catégories disponibles: `films`, `series`, `mangas`\nEx: `!search Dragon Ball series`",
+                description=(
+                    "Catégories disponibles: `films`, `series`, `mangas`\n"
+                    "Ex: `!search Dragon Ball series`"
+                ),
                 color=discord.Color.red(),
             )
             await ctx.send(embed=embed)
@@ -60,7 +63,9 @@ class SearchCog(commands.Cog):
             )
         except BackendError as exc:
             logger.error("search backend error: %s", exc)
-            await ctx.send(f"Erreur backend ({exc.status}): impossible d'effectuer la recherche.")
+            await ctx.send(
+                f"Erreur backend ({exc.status}): impossible d'effectuer la recherche."
+            )
             return
 
         results = response.get("results", [])
@@ -84,10 +89,12 @@ class SearchCog(commands.Cog):
 
         selected = None
         try:
-            reaction, _ = await self.bot.wait_for("reaction_add", timeout=30.0, check=check)
+            reaction, _ = await self.bot.wait_for(
+                "reaction_add", timeout=30.0, check=check
+            )
             await last_msg.remove_reaction(reaction.emoji, ctx.message.author)
             selected = results[_NUMBERS.index(str(reaction.emoji))]
-        except asyncio.TimeoutError:
+        except TimeoutError:
             await ctx.send("Temps écoulé — aucune sélection.")
         finally:
             await last_msg.delete()
@@ -105,7 +112,10 @@ class SearchCog(commands.Cog):
                 media_type=media_type,
                 destination="server",
             )
-            await ctx.send(f"✅ Téléchargement enqueued — ID `{result['download_id']}` (statut: {result['status']})")
+            await ctx.send(
+                f"✅ Téléchargement enqueued — ID `{result['download_id']}` "
+                f"(statut: {result['status']})"
+            )
         except BackendError as exc:
             logger.error("create_download backend error: %s", exc)
             await ctx.send(f"Erreur lors de la mise en file ({exc.status}).")

@@ -5,7 +5,7 @@
     <p class="text-sm font-black tracking-widest uppercase" style="color:#e8ecd8">Downloads</p>
     <p class="text-[10px] tracking-wider mt-0.5" style="color:#3a4022">QUEUE · PROGRESS · STATUS</p>
   </div>
-  <div class="flex gap-1.5 text-[9px] tracking-wider">
+  <div class="flex gap-1.5 text-[9px] tracking-wider max-md:flex-wrap max-md:justify-end">
     @if (active().length > 0) {
       <span class="px-2 py-1 rounded-sm"
             style="background:rgba(167,209,41,.12);color:var(--lime);border:1px solid rgba(167,209,41,.2)">
@@ -136,7 +136,7 @@
               <div class="flex-1 min-w-0">
                 <p class="text-[11px] font-bold truncate" style="color:#6b7a4a">{{ d.filename ?? d.title }}</p>
                 @if (d.error) {
-                  <p class="text-[9px] font-mono" style="color:#c04040">{{ d.error }}</p>
+                  <p class="text-[9px] font-mono max-md:break-words" style="color:#c04040">{{ d.error }}</p>
                 }
               </div>
               @if (d.status === 'completed') {
@@ -147,7 +147,7 @@
                     ↓ RÉCUPÉRER
                   </a>
                 } @else {
-                  <div class="w-24 h-0.5 rounded-full" style="background:var(--mid)"></div>
+                  <div class="w-24 h-0.5 rounded-full max-md:hidden" style="background:var(--mid)"></div>
                   <span class="text-[9px] font-black ml-2" style="color:var(--lime)">100%</span>
                 }
               }
