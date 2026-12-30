@@ -1,4 +1,23 @@
-<aside class="fixed top-0 left-0 h-screen w-52 flex flex-col z-20"
+<!-- Barre mobile -->
+<div class="sm:hidden fixed top-0 inset-x-0 h-12 px-2 flex items-center gap-2 z-20"
+     style="background:#0a0a0a;border-bottom:1px solid #1a1f10">
+  <button type="button" class="w-10 h-10 flex items-center justify-center" style="color:var(--lime)"
+          aria-label="Open menu" aria-controls="sidebar" [attr.aria-expanded]="open()"
+          (click)="open.set(true)">
+    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+      <path stroke-linecap="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+    </svg>
+  </button>
+  <span class="text-xs font-black tracking-widest uppercase" style="color:#e8ecd8">MediaBot</span>
+</div>
+
+@if (open()) {
+  <div class="sm:hidden fixed inset-0 z-30 bg-black/70" aria-hidden="true" (click)="open.set(false)"></div>
+}
+
+<aside id="sidebar"
+       class="fixed top-0 left-0 h-screen w-52 flex flex-col z-20 max-sm:h-dvh max-sm:z-40"
+       [class.max-sm:invisible]="!open()"
        style="background:#0a0a0a;border-right:1px solid #1a1f10">
 
   <!-- Logo -->
@@ -10,11 +29,17 @@
         <p class="text-xs font-black tracking-widest uppercase" style="color:#e8ecd8">MediaBot</p>
     <p class="text-[9px] tracking-wider" style="color:#3a4022">v2.4.0</p>
       </div>
+      <button type="button" class="sm:hidden ml-auto w-8 h-8 flex items-center justify-center"
+              style="color:#6b7a4a" aria-label="Close menu" (click)="open.set(false)">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-width="2" d="M6 6l12 12M18 6L6 18"/>
+        </svg>
+      </button>
     </div>
   </div>
 
   <!-- Nav -->
-  <nav class="flex-1 px-2 py-4 space-y-0.5 text-xs">
+  <nav class="flex-1 px-2 py-4 space-y-0.5 text-xs" (click)="open.set(false)">
 
     <a routerLink="/search" routerLinkActive="nav-active"
        class="nav-link flex items-center gap-2.5 px-3 py-2 rounded-r">

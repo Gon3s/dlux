@@ -58,3 +58,10 @@ body {
   0%, 100% { opacity: 1 }
   50%       { opacity: .2 }
 }
+
+/* Sous 640 px, les en-têtes collants des pages se placent sous la barre mobile du shell (h-12). */
+@media (width < 40rem) {
+  app-root header.sticky {
+    top: calc(var(--spacing) * 12);
+  }
+}
