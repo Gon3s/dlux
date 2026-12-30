@@ -1,5 +1,5 @@
 # ── Stage 1 : Build Angular ──────────────────────────────────────────────────
-FROM node:26.15.0-slim AS frontend-builder
+FROM node:26.15.1-slim AS frontend-builder
 
 WORKDIR /app/frontend
 
