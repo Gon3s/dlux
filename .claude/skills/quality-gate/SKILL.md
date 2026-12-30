@@ -1,6 +1,6 @@
 ---
 name: quality-gate
-description: Lance le garde-fou qualité local avant un commit/PR sur DLux — format + lint Python (ruff) sur backend et bot, puis build Angular du frontend. À utiliser avant de committer, d'ouvrir une PR, ou quand l'utilisateur demande de "vérifier que ça build / ça passe".
+description: Lance le garde-fou qualité local avant un commit/PR sur DLux — format + lint Python (ruff) sur backend et bot, puis build et tests Angular du frontend. À utiliser avant de committer, d'ouvrir une PR, ou quand l'utilisateur demande de "vérifier que ça build / ça passe".
 ---
 
 # quality-gate
@@ -18,23 +18,25 @@ attraper les régressions avant le push.
    ```
    Config : `line-length = 88`, règles `E, F, I, UP`, `alembic/` exclu.
 
-2. **Bot — lint** (même règle ruff, pas de pyproject dédié → utiliser celui du backend)
+2. **Bot — lint** (`ruff` n'est installé que dans l'environnement du backend)
    ```bash
-   cd bot
-   uv run ruff check .
+   cd backend
+   uv run ruff check --config pyproject.toml ../bot
    ```
+   La CI ne contrôle pas le bot, qui a des erreurs anciennes : seules celles des
+   lignes modifiées bloquent, signaler le nombre des autres.
 
-3. **Frontend — build**
+3. **Frontend — build + tests**
    ```bash
    cd frontend
    npm run build
+   npm test -- --watch=false
    ```
-   > WSL : ne pas utiliser le `npm` Windows. Si besoin :
-   > `export PATH="$PWD/.codex/runtime/node-v22.12.0-linux-x64/bin:$PATH"`
+   > WSL : ne pas utiliser le `npm` Windows.
 
 ## Critère de succès
 
-`ruff check` sans erreur ET `ng build` terminé sans erreur. Si `ruff format` a
+`ruff check` sans erreur sur le backend, `ng build` et `ng test` terminés sans erreur. Si `ruff format` a
 modifié des fichiers, les signaler (ils font partie du diff à committer).
 
 Si une étape échoue, s'arrêter, rapporter l'erreur exacte, ne pas committer.

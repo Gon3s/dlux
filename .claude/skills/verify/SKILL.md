@@ -1,6 +1,6 @@
 ---
 name: verify
-description: Vérifie un changement DLux dans l'application réelle, avec des captures headless des pages sur un backend isolé, sans toucher la production. À utiliser dès qu'une page, un composant ou un style du frontend change, ou quand l'utilisateur demande de voir ou de vérifier une page.
+description: Vérifie que DLux fonctionne, sans toucher la production - contrôle complet (lint, tests, build, API, pages) ou seulement des captures headless des pages sur un backend isolé. À utiliser dès qu'une page, un composant ou un style du frontend change, ou quand l'utilisateur demande de voir une page ou de vérifier que tout est ok.
 ---
 
 # verify
@@ -13,7 +13,32 @@ montre. Les autres contrôles ont leur propre skill :
 | Logique backend | `run-tests` |
 | Avant un commit ou une PR | `quality-gate` |
 | Endpoint | `api-smoke`, sur le backend isolé ci-dessous |
-| Page, composant ou style | la suite de ce document |
+| Page, composant ou style | étapes 1 à 3 ci-dessous |
+| « Vérifie que tout est ok » | Contrôle complet ci-dessous |
+
+## Prérequis
+
+Depuis la racine :
+
+```bash
+bash scripts/check_prerequis.sh
+```
+
+Chaque ligne `MANQUE` donne la correction. Lancer soi-même `uv sync` et `npm ci`. Pour
+un outil système (Node, Chrome, uv), demander à l'utilisateur. Port 8010 occupé :
+identifier le processus, ne jamais arrêter celui d'une autre session.
+
+## Contrôle complet
+
+1. Prérequis.
+2. `quality-gate`, puis `run-tests` sans argument.
+3. Backend isolé (étape 1, le frontend est déjà construit).
+4. `api-smoke`, dossier `read`.
+5. Captures de toutes les routes (étapes 2 et 3).
+
+Aller au bout même si un contrôle échoue, sauf si le suivant en dépend. Ne rien
+corriger sans demande. Rendre un tableau : contrôle, OK ou ÉCHEC, message exact. Dire
+ce qui n'a pas été couvert : debrid, téléchargement réel, Discord, image Docker.
 
 ## 1. Démarrer un backend isolé
 
