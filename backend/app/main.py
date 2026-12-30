@@ -27,7 +27,10 @@ logger = logging.getLogger(__name__)
 async def _run_download(download_id: str) -> None:
     async with AsyncSessionLocal() as session:
         service = DownloadService(session)
-        await service.run(download_id)
+        try:
+            await service.run(download_id)
+        finally:
+            await notification_scheduler.notify_download_result(download_id)
 
 
 async def _migrate_csv_if_needed() -> None:

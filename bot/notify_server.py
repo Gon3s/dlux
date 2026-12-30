@@ -49,6 +49,16 @@ async def _handle_notify(request: web.Request) -> web.Response:
         ),
         "color": 0xA7D129,
     }
+    # Sans statut : détection seule, sans téléchargement automatique
+    status = data.get("status")
+    episode = data.get("episode", "")
+    if status == "success":
+        kwargs["title"] = f"Épisode téléchargé — {title}"
+        kwargs["description"] = f"**{episode}** est disponible ({total} au total)"
+    elif status == "failure":
+        kwargs["title"] = f"Échec du téléchargement — {title}"
+        kwargs["description"] = f"**{episode}** n'a pas pu être téléchargé"
+        kwargs["color"] = 0xE5484D
     if url:
         kwargs["url"] = url
 
