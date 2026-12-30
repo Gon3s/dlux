@@ -58,7 +58,7 @@
         <p class="text-[10px] tracking-widest text-[#4a5a2a] mb-3">
           RECHERCHER UNE SÉRIE À SURVEILLER
         </p>
-        <div class="flex gap-2 mb-3">
+        <div class="flex gap-2 mb-3 max-md:flex-wrap">
           <select
             [(ngModel)]="searchSource"
             [ngModelOptions]="{ standalone: true }"
@@ -71,7 +71,7 @@
             [ngModelOptions]="{ standalone: true }"
             (keydown.enter)="runSearch()"
             placeholder="Titre de la série..."
-            class="flex-1 max-md:min-w-0 text-[11px] px-3 py-2 rounded-sm border border-[#1a1f10] bg-[#0c0c0c] text-[#c8d890] placeholder:text-[#3a4022] outline-hidden focus:border-mid"
+            class="flex-1 max-md:order-first max-md:basis-full text-[11px] px-3 py-2 rounded-sm border border-[#1a1f10] bg-[#0c0c0c] text-[#c8d890] placeholder:text-[#3a4022] outline-hidden focus:border-mid"
           />
           <button
             (click)="runSearch()"
