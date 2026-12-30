@@ -78,7 +78,7 @@
   <!-- Results label -->
   @if (results().length > 0) {
     <div class="flex items-center justify-between mb-3">
-      <p class="text-[10px] tracking-widest text-[#4a5a2a]">
+      <p class="text-[10px] tracking-widest text-[#4a5a2a] max-md:wrap-anywhere">
         RESULTS — <span class="text-lime">{{ results().length }}</span>
         FOR <span class="text-[#c8d890]">"{{ searchParams()?.q }}"</span>
         @if (currentPage() > 1) {
@@ -162,7 +162,7 @@
           }
         </div>
         <div class="p-2">
-          <p class="text-[11px] font-bold leading-tight line-clamp-2 text-[#c8d890]">{{ r.title }}</p>
+          <p class="text-[11px] font-bold leading-tight line-clamp-2 max-md:wrap-anywhere text-[#c8d890]">{{ r.title }}</p>
           <p class="text-[9px] mt-0.5 text-[#4a5a2a]">
             {{ r.language ?? '' }}{{ r.language && r.year ? ' · ' : '' }}{{ r.year ?? '' }}
           </p>

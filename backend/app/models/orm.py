@@ -90,3 +90,12 @@ class Notification(Base):
     last_checked_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     auto_download: Mapped[bool] = mapped_column(default=False)
     discord_notify: Mapped[bool] = mapped_column(default=False)
+
+
+class WatchedDownload(Base):
+    """Download enqueued by a series watch, still owing its Discord result."""
+
+    __tablename__ = "watched_downloads"
+
+    download_id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    payload: Mapped[str] = mapped_column(Text)
