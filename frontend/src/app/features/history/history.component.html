@@ -76,10 +76,10 @@
     <table class="w-full text-[11px]">
       <thead>
         <tr style="border-bottom:1px solid #1a1f10">
-          <th class="text-left px-4 py-2.5 text-[9px] tracking-widest font-black" style="color:#3a4022">TITLE</th>
-          <th class="text-left px-4 py-2.5 text-[9px] tracking-widest font-black" style="color:#3a4022">DATE</th>
-          <th class="text-left px-4 py-2.5 text-[9px] tracking-widest font-black" style="color:#3a4022">SOURCE</th>
-          <th class="text-left px-4 py-2.5 text-[9px] tracking-widest font-black" style="color:#3a4022">STATUS</th>
+          <th class="text-left px-4 max-md:px-2 py-2.5 text-[9px] tracking-widest font-black" style="color:#3a4022">TITLE</th>
+          <th class="text-left px-4 max-md:px-2 py-2.5 text-[9px] tracking-widest font-black" style="color:#3a4022">DATE</th>
+          <th class="text-left px-4 max-md:px-2 py-2.5 text-[9px] tracking-widest font-black max-md:hidden" style="color:#3a4022">SOURCE</th>
+          <th class="text-left px-4 max-md:px-2 py-2.5 text-[9px] tracking-widest font-black" style="color:#3a4022">STATUS</th>
           <th class="px-4 py-2.5"></th>
         </tr>
       </thead>
@@ -93,8 +93,8 @@
 
         @for (item of items(); track item.id) {
           <tr class="tbl-row">
-            <td class="px-4 py-3">
-              <p class="font-bold truncate max-w-xs" style="color:#c8d890">
+            <td class="px-4 max-md:px-2 py-3">
+              <p class="font-bold truncate max-w-xs max-md:whitespace-normal max-md:break-all" style="color:#c8d890">
                 {{ item.filename ?? item.title }}
               </p>
               <p class="text-[9px] mt-0.5" style="color:#4a5a2a">
@@ -104,16 +104,16 @@
                 }
               </p>
             </td>
-            <td class="px-4 py-3 font-mono text-[9px]" style="color:#4a5a2a;white-space:nowrap">
+            <td class="px-4 max-md:px-2 py-3 font-mono text-[9px]" style="color:#4a5a2a;white-space:nowrap">
               {{ item.downloaded_at | slice:0:16 }}
             </td>
-            <td class="px-4 py-3">
+            <td class="px-4 max-md:px-2 py-3 max-md:hidden">
               <span class="text-[9px] font-black px-1.5 py-0.5 rounded-sm"
                     style="background:rgba(167,209,41,.1);color:var(--lime);border:1px solid rgba(167,209,41,.2)">
                 {{ item.source }}
               </span>
             </td>
-            <td class="px-4 py-3">
+            <td class="px-4 max-md:px-2 py-3">
               @if (item.status === 'completed') {
                 <span class="text-[9px] font-black" style="color:var(--lime)">✓ OK</span>
               } @else {
@@ -121,8 +121,8 @@
                       [title]="item.error ?? ''">✕ FAILED</span>
               }
             </td>
-            <td class="px-4 py-3 text-right">
-              <div class="row-act flex gap-1 justify-end">
+            <td class="px-4 max-md:px-2 py-3 text-right">
+              <div class="row-act max-md:opacity-100! flex gap-1 justify-end">
                 <button (click)="delete(item.id)"
                         class="px-2 py-1 rounded-sm text-[9px] transition"
                         style="background:transparent;border:1px solid #1a1f10;color:#3a4022"
@@ -144,7 +144,7 @@
   </div>
 
   <!-- Pagination -->
-  <div class="flex items-center justify-between">
+  <div class="flex items-center justify-between max-md:flex-wrap max-md:gap-2">
     <p class="text-[9px] tracking-wider" style="color:#3a4022">
       ROWS
       <span style="color:#8a9a55">{{ (params().page - 1) * params().pageSize + 1 }}–{{ Math.min(params().page * params().pageSize, total()) }}</span>

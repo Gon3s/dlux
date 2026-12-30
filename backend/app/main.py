@@ -8,7 +8,7 @@ from pathlib import Path
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
-from sqlalchemy import func, select
+from sqlalchemy import func, select, update
 
 from app.api.v1.router import router as api_v1_router
 from app.api.v1.settings import RUNTIME_SETTINGS, _runtime_value
@@ -22,6 +22,13 @@ from app.services.download_service import DownloadService
 from app.services.notification_service import notification_scheduler
 
 logger = logging.getLogger(__name__)
+
+_INTERRUPTED_STATUSES = (
+    DownloadStatus.SCRAPING,
+    DownloadStatus.RESOLVING,
+    DownloadStatus.DEBRIDING,
+    DownloadStatus.DOWNLOADING,
+)
 
 
 async def _run_download(download_id: str) -> None:
@@ -108,8 +115,18 @@ async def _load_runtime_settings() -> None:
 
 
 async def _resume_pending_downloads() -> None:
-    """Reload pending downloads from database and enqueue them."""
+    """Enqueue the downloads left unfinished by the previous run.
+
+    A job stopped in progress restarts from the beginning. Its pending Discord
+    result is kept and sent when this new run ends.
+    """
     async with AsyncSessionLocal() as session:
+        await session.execute(
+            update(Download)
+            .where(Download.status.in_(_INTERRUPTED_STATUSES))
+            .values(status=DownloadStatus.QUEUED, progress_pct=0.0, speed_mbps=None)
+        )
+        await session.commit()
         result = await session.execute(
             select(Download.id).where(Download.status == DownloadStatus.QUEUED)
         )
