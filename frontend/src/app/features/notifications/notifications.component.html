@@ -1,6 +1,6 @@
 <!-- Header -->
 <header
-  class="sticky top-0 z-10 px-7 py-4 flex items-center gap-4 bg-black border-b border-[#1a1f10]"
+  class="sticky top-0 z-10 px-7 py-4 flex items-center gap-4 max-md:flex-wrap bg-black border-b border-[#1a1f10]"
 >
   <div>
     <p class="text-sm font-black tracking-widest uppercase text-[#e8ecd8]">Notifications</p>
@@ -71,7 +71,7 @@
             [ngModelOptions]="{ standalone: true }"
             (keydown.enter)="runSearch()"
             placeholder="Titre de la série..."
-            class="flex-1 text-[11px] px-3 py-2 rounded-sm border border-[#1a1f10] bg-[#0c0c0c] text-[#c8d890] placeholder:text-[#3a4022] outline-hidden focus:border-mid"
+            class="flex-1 max-md:min-w-0 text-[11px] px-3 py-2 rounded-sm border border-[#1a1f10] bg-[#0c0c0c] text-[#c8d890] placeholder:text-[#3a4022] outline-hidden focus:border-mid"
           />
           <button
             (click)="runSearch()"
@@ -146,7 +146,7 @@
     <div class="space-y-2">
       @for (notif of notifications(); track notif.id) {
         <div
-          class="notif-row flex items-center gap-4 px-4 py-3 rounded-lg border border-[#1a1f10] bg-[#0a0a0a]"
+          class="notif-row flex max-md:flex-wrap items-center gap-4 px-4 py-3 rounded-lg border border-[#1a1f10] bg-[#0a0a0a]"
         >
           <!-- Poster -->
           @if (notif.poster_url) {
@@ -165,9 +165,9 @@
           }
 
           <!-- Info -->
-          <div class="flex-1 min-w-0">
+          <div class="flex-1 min-w-0 max-md:basis-2/3">
             <p class="text-[12px] font-bold truncate text-[#c8d890]">{{ notif.title }}</p>
-            <div class="flex items-center gap-3 mt-0.5">
+            <div class="flex items-center gap-3 mt-0.5 max-md:flex-wrap max-md:gap-y-0">
               <span class="text-[9px] font-mono text-[#4a5a2a]">{{ notif.source }}</span>
               <span class="text-[9px] text-[#3a4022]">{{ notif.last_episode_count }} épisodes</span>
               <span class="text-[9px] text-[#3a4022]"
@@ -209,7 +209,7 @@
           <!-- Delete -->
           <button
             (click)="remove(notif)"
-            class="shrink-0 w-7 h-7 flex items-center justify-center rounded-sm border border-[#1a1f10] text-[#3a4022] hover:border-[#e8395a]/40 hover:text-[#e8395a] transition-colors"
+            class="shrink-0 max-md:ml-auto w-7 h-7 flex items-center justify-center rounded-sm border border-[#1a1f10] text-[#3a4022] hover:border-[#e8395a]/40 hover:text-[#e8395a] transition-colors"
             title="Supprimer"
           >
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
