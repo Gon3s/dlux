@@ -136,7 +136,7 @@
               <div class="flex-1 min-w-0">
                 <p class="text-[11px] font-bold truncate" style="color:#6b7a4a">{{ d.filename ?? d.title }}</p>
                 @if (d.error) {
-                  <p class="text-[9px] font-mono max-md:break-words" style="color:#c04040">{{ d.error }}</p>
+                  <p class="text-[9px] font-mono wrap-break-word" style="color:#c04040">{{ d.error }}</p>
                 }
               </div>
               @if (d.status === 'completed') {
