@@ -221,7 +221,8 @@ class NotificationScheduler:
     async def _notify_discord(
         self, notif: Notification, new_count: int, total: int
     ) -> None:
-        await self._send_discord(self._build_payload(notif, new_count, total))
+        payload = self._build_payload(notif, new_count, total)
+        await self._send_discord({**payload, "status": "detected"})
 
     def _build_payload(self, notif: Notification, new_count: int, total: int) -> dict:
         app_url = ""
